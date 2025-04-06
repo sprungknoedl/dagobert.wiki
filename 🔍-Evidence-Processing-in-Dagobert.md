@@ -15,7 +15,7 @@ For immediate productivity, Dagobert provides complete Docker containers that co
 
 💡 **Perfect for:** Teams who want **fast, hassle-free** processing!
 
-### Configuration
+📝 **Configuration:**
 This Docker Compose configuration deploys Dagobert with pre-bundled processing modules, utilizing a shared volume for coordinated evidence handling. The setup consists of four services: the primary Dagobert application (exposed on port 8080) and three specialized worker containers (Hayabusa, Plaso, and Timesketch). 
 
 All components share a persistent `data` volume mounted at `/home/sprungknoedl/files`, ensuring seamless evidence transfer between services. 
@@ -23,7 +23,7 @@ All components share a persistent `data` volume mounted at `/home/sprungknoed
 Each worker container is configured with parallel processing capabilities through the `DAGOBERT_WORKERS`environment variable, and connects to the main application using credentials specified in the shared `dagobert.env` file (`DAGOBERT_URL` and `DAGOBERT_API_KEY`).
 
 Example `docker-compose.yml`:
-```docker-compose.yml
+```yaml
 volumes:
   data:
 
@@ -82,22 +82,22 @@ When direct system access is preferred, workers can utilize tools installed nati
 
 💡 **Perfect for:** Teams who **love customization** and don’t mind maintenance!
 
-### Configuration
+📝 **Configuration:**
+
 For local module execution, Dagobert workers use system-installed tools specified through environment variables. Configure the paths to each module's executable using:
 - `MODULE_PLASO` for Plaso's psteal
 - `MODULE_HAYABUSA` for Hayabusa
 - `MODULE_TIMESKETCH` for Timesketch's importer
 
 Example configuration (`dagobert.env`):
-```
-# -- Module executeables (local)
+```env
 MODULE_PLASO=psteal
 MODULE_HAYABUSA=hayabusa
 MODULE_TIMESKETCH=timesketch_importer
 ```
 
 To launch a worker instance 🚀:
-```/bin/sh
+```sh
 dagobert worker
 ```
 
@@ -123,7 +123,8 @@ A middle-ground solution involves workers launching tools in ephemeral Docker co
 
 💡 **Perfect for:** Teams who want **isolation without locking versions**!
 
-### Configuration
+📝 **Configuration:**
+
 For containerized module execution, Dagobert workers invoke tools through Docker, running each process in an isolated and ephemeral environment. Configure the Docker commands to use for each module using:
 
 - **`MODULE_PLASO`** for Plaso (Docker image `log2timeline/plaso`)
@@ -131,19 +132,18 @@ For containerized module execution, Dagobert workers invoke tools through Docker
 - **`MODULE_TIMESKETCH`** for Timesketch (Docker image `sprungknoedl/timesketch-importer`)
 
 Example configuration (`dagobert.env`):
-```
-# -- Module executables (docker)  
+```env 
 MODULE_PLASO=docker run -v $PWD/files:/home/plaso/files log2timeline/plaso psteal  
 MODULE_HAYABUSA=docker run -v $PWD/files:/home/sprungknoedl/files sprungknoedl/hayabusa  
 MODULE_TIMESKETCH=docker run -v $PWD/files:/home/sprungknoedl/files sprungknoedl/timesketch-importer  
 ```
 
-Key requirements:
+‼️ **Key Requirements:**
 - **Volume Mounting**: Each container must have the shared file location mounted relative to the containers working folder as `files` (e.g. `/home/plaso/files`).    
 - **Docker Runtime**: The host system must have Docker installed and the worker process must have permission to execute `docker run`.
 
 To start the worker 🚀:
-```/bin/sh
+```sh
 dagobert worker
 ```
 
